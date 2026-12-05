@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vape Free">
+  <meta name="description" content="Count your days without vaping, log slips, and see what your body is going through.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Vape Free</title>
+</head>
+<body>
+  <main id="app">
+    <!-- Setup (first run) -->
+    <section id="view-setup" class="view" hidden>
+      <div class="setup">
+        <div class="setup-icon" aria-hidden="true">🌱</div>
+        <h1>Let's start your count</h1>
+        <p class="muted">When did you last vape? The counter starts from that moment.</p>
+        <label class="field">
+          <span>Quit date &amp; time</span>
+          <input type="datetime-local" id="setup-start">
+        </label>
+        <label class="field">
+          <span>What did you spend on vaping per week? <em>(optional)</em></span>
+          <input type="number" id="setup-cost" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 25">
+        </label>
+        <button class="btn primary big" id="setup-go">Start counting</button>
+      </div>
+    </section>
+
+    <!-- Home -->
+    <section id="view-home" class="view" hidden>
+      <header class="hero">
+        <p class="eyebrow">Vape-free for</p>
+        <div class="days"><span id="h-days">0</span><small id="h-days-label">days</small></div>
+        <p class="clock" id="h-clock">0h 0m 0s</p>
+        <p class="since muted" id="h-since"></p>
+      </header>
+
+      <div class="card next">
+        <div class="row between">
+          <span class="eyebrow">Next milestone</span>
+          <span class="muted small" id="h-next-in"></span>
+        </div>
+        <h3 id="h-next-title"></h3>
+        <p class="muted small" id="h-next-body"></p>
+        <div class="bar"><div class="bar-fill" id="h-next-bar"></div></div>
+      </div>
+
+      <button class="card phase" id="h-phase" data-go="guide">
+        <div class="row between">
+          <span class="eyebrow" id="h-phase-label">Where you are</span>
+          <span class="chev" aria-hidden="true">›</span>
+        </div>
+        <h3 id="h-phase-title"></h3>
+        <ul class="tight" id="h-phase-list"></ul>
+      </button>
+
+      <div class="stats">
+        <div class="stat"><b id="s-clean">0</b><span>vape-free days</span></div>
+        <div class="stat"><b id="s-longest">0d</b><span>longest streak</span></div>
+        <div class="stat"><b id="s-cravings">0</b><span>cravings beaten</span></div>
+        <div class="stat"><b id="s-money">—</b><span id="s-money-label">money saved</span></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn calm big" id="btn-craving">😮‍💨 I'm having a craving</button>
+        <button class="btn danger-outline" id="btn-slip">I vaped</button>
+      </div>
+    </section>
+
+    <!-- Milestones -->
+    <section id="view-milestones" class="view" hidden>
+      <h2 class="title">Health milestones</h2>
+      <p class="muted small pad">Counted from your last vape. Timings are averages from health-agency guidance; everyone recovers a bit differently.</p>
+      <ol class="timeline" id="m-list"></ol>
+    </section>
+
+    <!-- Guide -->
+    <section id="view-guide" class="view" hidden>
+      <h2 class="title">The hard parts</h2>
+      <p class="muted small pad">What withdrawal usually looks like at each stage, and what helps. Your current stage is highlighted.</p>
+      <div id="g-phases"></div>
+
+      <h2 class="title">When a craving hits</h2>
+      <div class="card">
+        <p>A single craving usually peaks and passes in about <b>3–5 minutes</b>. You don't have to beat it forever, just outlast it.</p>
+        <ul class="tight">
+          <li><b>Delay:</b> tell yourself “not for 5 minutes”. Tap the craving button and let the timer run.</li>
+          <li><b>Distract:</b> walk, text someone, play a quick game, change rooms.</li>
+          <li><b>Deep breathing:</b> in for 4, hold for 5, out for 6. Repeat.</li>
+          <li><b>Drink water:</b> slowly, or chew gum / eat something crunchy to keep your hands and mouth busy.</li>
+        </ul>
+      </div>
+
+      <h2 class="title">If you slip</h2>
+      <div class="card">
+        <p>One slip is a <b>lapse, not a relapse</b>, and it doesn't put you back at square one. Your body has still been recovering, and everything you've learned about your triggers still counts.</p>
+        <ul class="tight">
+          <li>Log it honestly. Note what triggered it.</li>
+          <li>Get rid of whatever you vaped from, today.</li>
+          <li>Act quickly: the risk is the slip turning back into regular vaping.</li>
+          <li>Plan a different response for that trigger next time.</li>
+        </ul>
+      </div>
+
+      <h2 class="title">Sources</h2>
+      <div class="card sources small">
+        <ul class="tight" id="g-sources"></ul>
+        <p class="muted">Most long-term recovery data comes from people who quit smoking; vaping-specific research is newer. This app is not medical advice. If symptoms are severe or you feel very low, talk to a doctor or a quitline.</p>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section id="view-history" class="view" hidden>
+      <h2 class="title">History</h2>
+      <div class="card cal">
+        <div class="row between cal-head">
+          <button class="icon-btn" id="cal-prev" aria-label="Previous month">‹</button>
+          <b id="cal-month"></b>
+          <button class="icon-btn" id="cal-next" aria-label="Next month">›</button>
+        </div>
+        <div class="cal-grid cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="legend small muted"><span><i class="dot clean"></i>vape-free</span><span><i class="dot slip"></i>slip</span><span><i class="dot today"></i>today</span></div>
+      </div>
+
+      <div class="card" id="trig-card" hidden>
+        <span class="eyebrow">Your triggers</span>
+        <div id="trig-list"></div>
+      </div>
+
+      <h2 class="title">Slips</h2>
+      <ul class="slips" id="slip-list"></ul>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" class="view" hidden>
+      <h2 class="title">Settings</h2>
+      <div class="card">
+        <label class="field">
+          <span>Quit date &amp; time</span>
+          <input type="datetime-local" id="set-start">
+        </label>
+        <label class="field">
+          <span>Spent per week on vaping</span>
+          <input type="number" id="set-cost" inputmode="decimal" min="0" step="0.01" placeholder="leave blank to hide">
+        </label>
+        <button class="btn primary" id="set-save">Save</button>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Backup</span>
+        <p class="muted small">Your data lives only on this phone. Export a backup now and then (it copies to your clipboard / Files).</p>
+        <div class="row gap">
+          <button class="btn" id="set-export">Export</button>
+          <button class="btn" id="set-import">Import</button>
+          <input type="file" id="set-import-file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">Danger zone</span>
+        <p class="muted small">Erase everything and start fresh.</p>
+        <button class="btn danger-outline" id="set-reset">Reset all data</button>
+      </div>
+      <p class="muted small center">Vape Free · works offline · no account, no tracking</p>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabs" hidden>
+    <button data-go="home" class="active"><span>⏱</span>Today</button>
+    <button data-go="milestones"><span>🏁</span>Milestones</button>
+    <button data-go="guide"><span>🧭</span>Guide</button>
+    <button data-go="history"><span>📅</span>History</button>
+    <button data-go="settings"><span>⚙️</span>Settings</button>
+  </nav>
+
+  <!-- Craving overlay -->
+  <div class="overlay" id="craving" hidden>
+    <div class="overlay-inner">
+      <p class="eyebrow">Ride it out</p>
+      <div class="breath" id="breath"><span id="breath-text">Breathe in</span></div>
+      <p class="timer" id="crave-timer">5:00</p>
+      <p class="muted small" id="crave-tip">Cravings usually pass in 3–5 minutes.</p>
+      <div class="row gap center">
+        <button class="btn primary" id="crave-done">It passed 💪</button>
+        <button class="btn ghost" id="crave-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slip sheet -->
+  <div class="sheet-backdrop" id="slip-sheet" hidden>
+    <div class="sheet">
+      <h3>Log a slip</h3>
+      <p class="muted small">Being honest here is what makes the tracker useful. Your streak restarts from this time.</p>
+      <label class="field">
+        <span>When</span>
+        <input type="datetime-local" id="slip-at">
+      </label>
+      <span class="field-label">What triggered it?</span>
+      <div class="chips" id="slip-triggers"></div>
+      <label class="field">
+        <span>Note <em>(optional)</em></span>
+        <input type="text" id="slip-note" maxlength="140" placeholder="What was going on?">
+      </label>
+      <div class="row gap">
+        <button class="btn ghost" id="slip-cancel">Cancel</button>
+        <button class="btn danger" id="slip-save">Log slip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message modal -->
+  <div class="sheet-backdrop" id="msg" hidden>
+    <div class="sheet">
+      <h3 id="msg-title"></h3>
+      <div id="msg-body"></div>
+      <button class="btn primary" id="msg-ok">OK</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
