@@ -72,8 +72,18 @@
     if (t >= 7 * DAY && t % (7 * DAY) === 0) return `${t / (7 * DAY)} week${t > 7 * DAY ? "s" : ""}`;
     return `${t / DAY} day${t > DAY ? "s" : ""}`;
   };
-  const money = (n) =>
-    n.toLocaleString(undefined, { style: "currency", currency: guessCurrency(), maximumFractionDigits: n >= 100 ? 0 : 2 });
+  // Ticking money: enough decimals that the last digit visibly moves every second,
+  // with the digits past the cents drawn smaller.
+  function moneyTicker(n) {
+    const perSec = state.costPerWeek / (7 * DAY / 1000);
+    const dec = Math.min(6, Math.max(2, Math.ceil(-Math.log10(perSec))));
+    const parts = new Intl.NumberFormat(undefined, {
+      style: "currency", currency: guessCurrency(), minimumFractionDigits: dec, maximumFractionDigits: dec,
+    }).formatToParts(n);
+    return parts.map((p) => p.type === "fraction"
+      ? `${esc(p.value.slice(0, 2))}<small class="cents-tail">${esc(p.value.slice(2))}</small>`
+      : esc(p.value)).join("");
+  }
   function guessCurrency() {
     const loc = (navigator.language || "en-US").toUpperCase();
     if (loc.endsWith("-CA")) return "CAD";
@@ -88,10 +98,13 @@
   function stats(now = Date.now()) {
     const ss = slips().filter((s) => s.at <= now);
     const slipDays = new Set(ss.map((s) => dayKey(s.at)));
-    let total = 0, clean = 0;
+    let total = 0, clean = 0, cleanMs = 0;
     for (let d = startOfDay(state.start); d <= now; d = addDays(d, 1)) {
       total++;
-      if (!slipDays.has(dayKey(d))) clean++;
+      if (slipDays.has(dayKey(d))) continue;
+      clean++;
+      // vape-free time actually lived on this day (partial for the quit day and today)
+      cleanMs += Math.max(0, Math.min(now, addDays(d, 1)) - Math.max(state.start, d));
     }
     // completed days only for "vape-free days": don't count today until it's over
     const todayClean = !slipDays.has(dayKey(now));
@@ -101,7 +114,8 @@
     for (const s of ss) { longest = Math.max(longest, s.at - prev); prev = s.at; }
     longest = Math.max(longest, now - prev);
 
-    const saved = state.costPerWeek > 0 ? (state.costPerWeek / 7) * clean : null;
+    // Money accrues continuously over vape-free time; days with a slip earn nothing.
+    const saved = state.costPerWeek > 0 ? (state.costPerWeek / (7 * DAY)) * cleanMs : null;
     return { total, clean, cleanDone, longest, slipDays, saved, slipCount: ss.length };
   }
 
@@ -128,6 +142,7 @@
       return;
     }
     $("tabs").hidden = false;
+    document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== `view-${current}`));
     if (current === "home") renderHome();
     if (current === "milestones") renderMilestones();
     if (current === "guide") renderGuide();
@@ -177,7 +192,7 @@
     $("s-longest").textContent = fmtDur(sx.longest);
     $("s-cravings").textContent = state.cravings.length;
     if (sx.saved != null) {
-      $("s-money").textContent = money(sx.saved);
+      $("s-money").innerHTML = moneyTicker(sx.saved);
       $("s-money-label").textContent = "money saved";
     } else {
       $("s-money").textContent = `${sx.slipCount}`;

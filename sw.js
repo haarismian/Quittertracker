@@ -1,5 +1,5 @@
 // Offline support: serve the app from cache, refresh the cache in the background.
-const CACHE = "vapefree-v1";
+const CACHE = "vapefree-v2";
 const ASSETS = [
   "./", "index.html", "style.css", "data.js", "app.js", "manifest.webmanifest",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png",
